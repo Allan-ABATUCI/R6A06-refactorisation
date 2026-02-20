@@ -7,11 +7,17 @@ from .rental import Rental
 class Customer:
 
     FREQUENT_RENTER_POINTS_TO_ADD=1
-    MAX_DAYS_FRENQUENT_RENTER_BONUS=1
+    MIN_DAYS_FRENQUENT_RENTER_BONUS=1
+    RENTAL_COST_REGULAR=2
+    RENTAL_COST_CHILDREN=1.5
+    MIN_DAYS_RENTAL_UPCHARGE_REGULAR=2
+    MIN_DAYS_RENTAL_UPCHARGE_CHILDREN=3
+    COEF_RENTAL_UPCHARGE=1.5
+    COEF_RENTAL_COST_NEW_RELEASE=3
+
     def __init__(self, name: str):
         self._name = name
         self._rentals: list[Rental] = []
-
 
 
     @property
@@ -56,7 +62,7 @@ class Customer:
 
             # add bonus for a two day new release rental
             if (each.movie.price_code == Movie.NEW_RELEASE) and \
-                    each.days_rented > self.MAX_DAYS_FRENQUENT_RENTER_BONUS:
+                    each.days_rented > self.MIN_DAYS_FRENQUENT_RENTER_BONUS:
                 frequent_renter_points += self.FREQUENT_RENTER_POINTS_TO_ADD
             
             #show figures for this rental
@@ -76,16 +82,16 @@ class Customer:
         match rental.movie.price_code:
 
             case Movie.REGULAR:
-                rental_cost += 2
-                if rental.days_rented > 2:
-                    rental_cost += (rental.days_rented - 2) * 1.5
+                rental_cost += self.RENTAL_COST_REGULAR
+                if rental.days_rented > self.MIN_DAYS_RENTAL_UPCHARGE_REGULAR:
+                    rental_cost += (rental.days_rented - self.MIN_DAYS_RENTAL_UPCHARGE_REGULAR) * self.COEF_RENTAL_UPCHARGE
 
             case Movie.NEW_RELEASE:
-                rental_cost += rental.days_rented * 3
+                rental_cost += rental.days_rented * self.COEF_RENTAL_COST_NEW_RELEASE
 
             case Movie.CHILDRENS:
-                rental_cost += 1.5
-                if rental.days_rented > 3:
-                    rental_cost += (rental.days_rented - 3) * 1.5
+                rental_cost += self.RENTAL_COST_CHILDREN
+                if rental.days_rented > self.MIN_DAYS_RENTAL_UPCHARGE_CHILDREN:
+                    rental_cost += (rental.days_rented - self.MIN_DAYS_RENTAL_UPCHARGE_CHILDREN) * self.COEF_RENTAL_UPCHARGE
 
         return rental_cost
