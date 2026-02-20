@@ -8,12 +8,6 @@ class Customer:
 
     FREQUENT_RENTER_POINTS_TO_ADD=1
     MIN_DAYS_FRENQUENT_RENTER_BONUS=1
-    RENTAL_COST_REGULAR=2
-    RENTAL_COST_CHILDREN=1.5
-    MIN_DAYS_RENTAL_UPCHARGE_REGULAR=2
-    MIN_DAYS_RENTAL_UPCHARGE_CHILDREN=3
-    COEF_RENTAL_UPCHARGE=1.5
-    COEF_RENTAL_COST_NEW_RELEASE=3
 
     def __init__(self, name: str):
         self._name = name
@@ -75,23 +69,6 @@ class Customer:
                 " frequent renter points"
         return result
     
-    def amount_for_current_rental(self,rental):
-        """determine amounts for each line"""
-
-        rental_cost=0
-        match rental.movie.price_code:
-
-            case Movie.REGULAR:
-                rental_cost += self.RENTAL_COST_REGULAR
-                if rental.days_rented > self.MIN_DAYS_RENTAL_UPCHARGE_REGULAR:
-                    rental_cost += (rental.days_rented - self.MIN_DAYS_RENTAL_UPCHARGE_REGULAR) * self.COEF_RENTAL_UPCHARGE
-
-            case Movie.NEW_RELEASE:
-                rental_cost += rental.days_rented * self.COEF_RENTAL_COST_NEW_RELEASE
-
-            case Movie.CHILDRENS:
-                rental_cost += self.RENTAL_COST_CHILDREN
-                if rental.days_rented > self.MIN_DAYS_RENTAL_UPCHARGE_CHILDREN:
-                    rental_cost += (rental.days_rented - self.MIN_DAYS_RENTAL_UPCHARGE_CHILDREN) * self.COEF_RENTAL_UPCHARGE
-
-        return rental_cost
+    def amount_for_current_rental(self,rental:Rental)->float:
+        """determine amounts for rental"""
+        return float(rental.get_charge())
